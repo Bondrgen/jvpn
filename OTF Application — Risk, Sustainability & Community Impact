@@ -1,0 +1,10 @@
+1. Risk Assessment & Mitigation (Xavflarni baholash va kamaytirish):
+• Technical Risk: Because JVPN relies on custom framing around the Noise protocol and requires Windows Administrator privileges for WinTun driver initialization, any flaw in packet parsing or native launcher execution (stub.c) could expose users on hostile local networks to remote code execution or traffic leaks.
+• Mitigation: We enforce strict input validation (mac1 authentication before state allocation), use high-iteration PBKDF2 (600,000 rounds) for pre-shared keys, and are requesting this OTF Security Lab audit specifically to identify and remediate these edge cases before wider public distribution.
+• Operational Risk: In high-censorship environments, possessing VPN binaries can draw scrutiny. JVPN operates completely offline without external server handshakes or DNS queries, making it invisible to ISP-level deep packet inspection (DPI).
+2. Community Impact & Accessibility (Jamiyatga ta'siri):
+• During regional internet blackouts or localized shutdowns, standard circumvention tools (Tor, Psiphon, commercial VPNs) stop working because they require upstream internet access.
+• JVPN empowers local communities, independent journalists, and civil society organizations in regions like Central Asia to establish ad-hoc, encrypted local intranets over existing Wi-Fi routers or LAN cables. By building on Java and targeting Windows—the most widely used desktop OS in these regions—we lower the barrier to entry for non-technical users.
+3. Sustainability & Maintenance Plan (Barqarorlik va qo'llab-quvvatlash rejasi):
+• JVPN is designed with minimal external dependencies (pure Java + vendored noise-java + standard wintun.dll), ensuring the codebase remains easy to maintain long-term without breaking due to third-party API changes.
+• Following the OTF Security Lab audit, we will publish the audit report openly, release a hardened v1.0 binary, and maintain the project on GitHub with clear documentation so other open-source developers can audit, fork, and contribute to the protocol.
