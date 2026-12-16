@@ -1,0 +1,23 @@
+Project Name: JVPN
+Project Summary & Problem Statement:
+During severe internet shutdowns, network blackouts, or localized censorship, citizens and journalists lose access to secure communication channels. JVPN is an open-source, standalone local offline VPN written in Java (JDK 22+) for Windows systems. It establishes encrypted peer-to-peer and local network tunnels (over LAN / local Wi-Fi) using the WireGuard-grade WinTun virtual network driver without requiring global internet connectivity or central servers. It protects users within the same local perimeter against passive sniffing, traffic analysis, and active Man-in-the-Middle (MitM) attacks.
+Target Audience & Impact:
+The primary users are journalists, civil society actors, and everyday citizens operating on Windows desktops and laptops in regions prone to internet blackouts or heavily monitored local networks (including Central Asia). By offering a zero-infrastructure local tunneling tool, JVPN maintains secure local connectivity when traditional cloud-based VPNs fail due to the absence of upstream internet access.
+Technical & Cryptographic Architecture:
+• Repository: https://github.com/Bondrgen/jvpn
+• Tech Stack: Java (JDK 22+), Maven, WinTun (wintun.dll), C-based native Windows launcher (stub.c with UAC manifest).
+• Cryptographic Suite: Instead of inventing custom primitives, JVPN implements the standard NoisePSK_IK_25519_ChaChaPoly_SHA256 protocol via vendored noise-java source code (by Rhys Weatherley, Southern Storm Software, MIT License, commit 49377b6dfc6a1e75740bce2318118291a57c0d6e), paired with standard JDK cryptographic providers:
+	• Key Exchange: X25519 (noise-java)
+	• AEAD Encryption: ChaCha20-Poly1305 (noise-java)
+	• Hashing & KDF: SHA-256, HKDF-HMAC-SHA256 (noise-java)
+	• Password-Based KDF: PBKDF2-HMAC-SHA256 with 600,000 iterations (JDK)
+	• Packet Authentication (mac1): HMAC-SHA256, SHA-256 (JDK)
+	• Counter/Packet Number Obfuscation: Single-block AES-128 (JDK)
+	• CSPRNG: SecureRandom (JDK)
+Scope of Requested Security Support:
+While JVPN relies on industry-standard cryptographic primitives, the custom framing and glue logic—as well as the native Windows bindings—have not yet undergone independent security review. We request an audit from OTF Security Lab focusing on:
+1. Custom Framing & Protocol Glue Logic: Auditing the custom implementation of packet headers, single-block AES-128 counter obfuscation, padding schemes, mac1 validation, and timestamp/replay protection in an offline environment.
+2. Vendored noise-java Integration: Verifying that the pure-Java implementation of Curve25519 and ChaCha20-Poly1305 is securely integrated without side-channel leaks, nonce reuse, or state-machine flaws.
+3. Windows Privilege & Native Boundary Security: Reviewing the interaction between Java (Vpn.java), the bundled wintun.dll driver, and the native C launcher (stub.c / app.manifest requiring Administrator privileges) for DLL hijacking, memory corruption, or local traffic leaks.
+Open-Source Commitment:
+JVPN is fully open-source under the MIT  license (with third-party noise-java licensed under MIT). We are committed to promptly fixing any identified vulnerabilities and publicly releasing the final audit report.
